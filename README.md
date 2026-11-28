@@ -4,7 +4,7 @@
 
 **Finding and generalising the quasi-identifiers that survive LLM-based synthetic rewriting**
 
-**English** | [简体中文](README.zh-CN.md) · [Project page](https://tianyiwang2005.github.io/icdf2c_2027/)
+**English** | [简体中文](README.zh-CN.md)
 
 ![python](https://img.shields.io/badge/python-3.10%2B-3776ab)
 ![data](https://img.shields.io/badge/data-TAB%20%C2%B7%20ECHR%20judgments-6f42c1)

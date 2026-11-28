@@ -4,7 +4,7 @@
 
 **发现并泛化大模型合成改写后仍然残留的准标识符**
 
-[English](README.md) | **简体中文** · [项目网页](https://tianyiwang2005.github.io/icdf2c_2027/)
+[English](README.md) | **简体中文**
 
 ![python](https://img.shields.io/badge/python-3.10%2B-3776ab)
 ![data](https://img.shields.io/badge/data-TAB%20%C2%B7%20ECHR%20judgments-6f42c1)
