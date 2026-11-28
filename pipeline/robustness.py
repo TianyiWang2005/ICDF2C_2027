@@ -1,6 +1,6 @@
 """Robustness / subgroup analyses (CPU only, no LLM calls).
 
-usage: python -m pipeline.robustness   -> results/sage/robustness.json
+usage: python -m pipeline.robustness   -> <run results>/robustness.json
 
 1. SAGE safe vs not-safe documents: pair risk before/after ours, residual rate of original QIs.
 2. Safe-only corpus: rerun the main methods on the 222 documents SAGE marked safe.

@@ -1,5 +1,5 @@
 """Cohen's kappa between two annotators and between each annotator and the LLM judge.
-usage: python data/human_eval/kappa.py sheet_tianyi.csv sheet_colleague.csv"""
+usage: python data/human_eval/kappa.py annotator_A.csv annotator_B.csv"""
 import csv, json, sys
 
 def labels(p):

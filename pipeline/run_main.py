@@ -1,11 +1,11 @@
 """Main experiment on SAGE rewrites: baselines, ablations, ours (order 2 and 3), k0 sweep.
 
 usage: python -m pipeline.run_main --inp data/qi/sage_qi.jsonl --ladders data/generalisation/llm_ladders.json \
-           --out results/sage
+           --out results/final/raw
 
 Writes
-  results/sage/results.csv                    one row per (method, k0)
-  results/sage/round_logs.json                values raised per round
+  <out>/results.csv                           one row per (method, k0)
+  <out>/round_logs.json                       values raised per round
   data/corpora/<method>_k<k0>.jsonl           rewritten texts (input of residual / utility evaluation)
   data/graphs/risk_graphs_k<k0>.json          per-document risk graph before generalisation
   data/graphs/cooccurrence_graphs.json        per-document QI co-occurrence graph (sentence level)
@@ -58,7 +58,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--inp", default="data/qi/sage_qi.jsonl")
     ap.add_argument("--ladders", default="data/generalisation/llm_ladders.json")
-    ap.add_argument("--out", default="results/sage")
+    ap.add_argument("--out", default="results/final/raw")
     ap.add_argument("--corpora", default="data/corpora")
     ap.add_argument("--graphs", default="data/graphs")
     ap.add_argument("--k0", type=int, nargs="+", default=[2, 5, 10])

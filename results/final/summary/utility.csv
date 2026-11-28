@@ -1,0 +1,7 @@
+version,key,qa_score_%,retrieval_hit@2_%,diff_vs_sage,ci95_low,ci95_high
+Original text,original,79.5,68.4,30.2,27.0,33.7
+SAGE,sage,49.2,54.7,0.0,,
+Ours (order 2),ours_o2,44.6,51.3,-4.7,-7.0,-2.5
+Ours (order 3),ours_o3,44.6,51.0,-4.7,-6.8,-2.5
+Suppress all QIs,suppress,44.6,50.8,-4.7,-6.9,-2.4
+"Ours (order 3), no post-filter",ours_o3_nofilter,39.6,48.9,-9.7,-12.2,-7.1

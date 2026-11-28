@@ -1,0 +1,5 @@
+version,residual_rate_%,docs_with_any_residual_%
+SAGE,3.07,30.17
+"Ours (order 3), no post-filter",0.55,11.61
+Ours (order 3),0.69,13.43
+"Suppress all QIs (no post-filter, lower bound)",0.46,9.48

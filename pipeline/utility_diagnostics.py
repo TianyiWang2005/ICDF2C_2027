@@ -1,6 +1,6 @@
 """Diagnostics of the TAB-200 utility evaluation (no LLM calls).
 
-usage: QI_RUN=full python -m pipeline.utility_diagnostics  -> results/full/utility_tab200_diagnostics.json
+usage: QI_RUN=full python -m pipeline.utility_diagnostics  -> results/history/full_unfiltered/utility_tab200_diagnostics.json
 
 1. paired bootstrap of every corpus vs SAGE (95% CI);
 2. retrieval vs answering: hit rate, score when the source document is / is not retrieved;

@@ -1,0 +1,25 @@
+{
+ "sage": {
+  "docs": 1266,
+  "safe": 1081,
+  "not_safe_after_max_rounds": 185,
+  "mean_rounds": 3.3088467614533967,
+  "mean_chars_original": 7567.415481832543,
+  "mean_chars_sage": 3694.847551342812,
+  "docs_longer_after_sage": 94
+ },
+ "sage_safe_vs_not": {
+  "docs": {
+   "safe": 1081,
+   "not_safe": 185
+  },
+  "pair_risk_k5_%": {
+   "safe": 97.68732654949122,
+   "not_safe": 96.75675675675676
+  },
+  "residual_rate_%": {
+   "safe": 3.4989468467352247,
+   "not_safe": 0.6873797085510036
+  }
+ }
+}

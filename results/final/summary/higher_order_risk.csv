@@ -1,0 +1,4 @@
+version,2_values_%,3_values_%,4_values_%,5_values_%
+SAGE,97.3,97.3,95.4,92.3
+Ours (order 2),0.0,63.2,72.9,63.0
+Ours (order 3),0.0,0.0,8.8,16.3

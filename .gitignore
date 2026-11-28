@@ -1,16 +1,15 @@
-tab/
+# Python
 __pycache__/
 *.pyc
+
+# external dataset (clone separately, see README)
+tab/
+
+# large data files are committed gzip-compressed (*.jsonl.gz / *.json.gz); the uncompressed copies stay local
 *.jsonl
-.DS_Store
-# large uncompressed copies (the .gz versions are committed)
-data/graphs/*.json
+!data/utility/tab200/*.jsonl
+data/graphs*/*.json
 **/utility*_answers.json
 **/residual_per_doc.json
-data/graphs_full/*.json
-results/full/residual_per_doc.json
-results/full/utility.log
-results/full/utility.csv
-results/full/utility_answers.json
-!data/utility/tab200/*.jsonl
-data/graphs_full_filtered/*.json
+
+.DS_Store

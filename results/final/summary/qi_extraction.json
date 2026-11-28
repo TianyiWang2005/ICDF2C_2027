@@ -1,0 +1,76 @@
+{
+ "post_filter_validation": {
+  "before": {
+   "DIRECT_entity_recall": 0.9784668389319552,
+   "QUASI_entity_recall": 0.877632467612206,
+   "char_precision": 0.6554291918449711,
+   "char_recall": 0.8626910376932931,
+   "char_f1": 0.7449118701477166,
+   "predicted_entities": 4275
+  },
+  "after_filter": {
+   "DIRECT_entity_recall": 0.9784668389319552,
+   "QUASI_entity_recall": 0.8756677104439123,
+   "char_precision": 0.6934559357361999,
+   "char_recall": 0.854834809909601,
+   "char_f1": 0.7657350851870949,
+   "predicted_entities": 4154
+  }
+ },
+ "post_filter_evidence_tab_gold": {
+  "MISC/generic": {
+   "n": 211,
+   "masked_%": 19.90521327014218,
+   "NO_MASK": 169,
+   "QUASI": 42
+  },
+  "MISC/specific": {
+   "n": 484,
+   "masked_%": 32.85123966942149,
+   "NO_MASK": 325,
+   "QUASI": 158,
+   "DIRECT": 1
+  },
+  "ORG/generic": {
+   "n": 8578,
+   "masked_%": 4.499883422709257,
+   "NO_MASK": 8192,
+   "QUASI": 386
+  },
+  "ORG/specific": {
+   "n": 10929,
+   "masked_%": 48.10138164516424,
+   "NO_MASK": 5672,
+   "QUASI": 5254,
+   "DIRECT": 3
+  },
+  "PERSON/generic": {
+   "n": 81,
+   "masked_%": 8.641975308641975,
+   "NO_MASK": 74,
+   "QUASI": 7
+  },
+  "PERSON/specific": {
+   "n": 97,
+   "masked_%": 68.04123711340206,
+   "NO_MASK": 31,
+   "QUASI": 66
+  }
+ },
+ "few_shot_ablation_QUASI_entity_recall_%": {
+  "0": 76.5,
+  "2": 87.8,
+  "4": 88.5,
+  "8": 84.5
+ },
+ "recall_by_type_2shot_%": {
+  "CODE": 60.0,
+  "DATETIME": 96.8,
+  "DEM": 43.2,
+  "LOC": 94.3,
+  "MISC": 22.2,
+  "ORG": 80.4,
+  "PERSON": 91.8,
+  "QUANTITY": 77.6
+ }
+}

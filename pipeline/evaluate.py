@@ -1,8 +1,8 @@
 """Downstream evaluation of every saved corpus version.
 
 usage:
-  python -m pipeline.evaluate residual --corpora data/corpora --out results/sage/residual.csv
-  python -m pipeline.evaluate utility  --corpora data/corpora --out results/sage/utility.csv
+  python -m pipeline.evaluate residual --out results/final/raw/residual.csv
+  python -m pipeline.evaluate utility  --qa tab200 --out results/final/raw/utility.csv
 
 residual: for each document, the QUASI entities of the ORIGINAL TAB text (gold, first annotator) are listed and an
           LLM judge decides, per entity, whether its value can be recovered from the rewritten text.
@@ -125,8 +125,8 @@ _QI_PAT = re.compile(r"\b(1[89]\d\d|20\d\d)\b|\b(January|February|March|April|Ma
 
 
 def load_tab200(path="data/utility/tab200"):
-    """External QA set: 200 TAB cases x 5 questions, generated from the original text with ChatGPT (by the
-    co-author), every reference answer backed by verbatim evidence spans. The answering model only sees
+    """External QA set: 200 TAB cases x 5 questions, generated from the original text with ChatGPT,
+    every reference answer backed by verbatim evidence spans. The answering model only sees
     case_context + question (+ retrieved documents); reference answers are used for scoring only.
     Each question is flagged qi_dependent if its question, context or reference answer contains a year, month,
     person title or application number, i.e. it needs details that anonymisation is meant to remove."""

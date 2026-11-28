@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hidden QIs in Synthetic RAG</title>
+<meta name="description" content="Finding and generalising the quasi-identifiers that survive LLM-based synthetic rewriting of RAG corpora.">
+<style>
+:root{
+  --bg:#ffffff; --surface:#f6f8fa; --card:#ffffff; --ink:#1f2328; --ink2:#59636e; --line:#d8dee4;
+  --accent:#257de0; --accent-ink:#1757ac; --warn:#f47230; --good:#008a17; --chip:#eaf2fd;
+  --shadow:0 1px 2px rgba(31,35,40,.06),0 4px 16px rgba(31,35,40,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1115; --surface:#161a20; --card:#1b2028; --ink:#e8ebef; --ink2:#a3acb7; --line:#2c333d;
+    --accent:#4a9af0; --accent-ink:#9cc6f7; --warn:#ff8a4c; --good:#3fbf55; --chip:#1d2a3b;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1115; --surface:#161a20; --card:#1b2028; --ink:#e8ebef; --ink2:#a3acb7; --line:#2c333d;
+  --accent:#4a9af0; --accent-ink:#9cc6f7; --warn:#ff8a4c; --good:#3fbf55; --chip:#1d2a3b;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--accent-ink)}
+/* language switch: show only the active language */
+html[data-lang="en"] [lang="zh"], html[data-lang="zh"] [lang="en"]{display:none!important}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;height:56px}
+.brand{font-weight:700;font-size:15px;white-space:nowrap}
+nav.links{display:flex;gap:18px;margin-left:auto;font-size:14px;overflow-x:auto}
+nav.links a{color:var(--ink2);text-decoration:none;white-space:nowrap}
+nav.links a:hover{color:var(--ink)}
+.toggle{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none}
+.toggle button{border:0;background:transparent;color:var(--ink2);font:600 13px/1 inherit;padding:7px 12px;cursor:pointer}
+.toggle button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.hero{padding:64px 0 40px;border-bottom:1px solid var(--line);background:radial-gradient(1200px 400px at 20% -10%,var(--chip),transparent)}
+.eyebrow{display:inline-block;font-size:13px;font-weight:600;color:var(--accent-ink);background:var(--chip);padding:4px 10px;border-radius:999px}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.15;margin:14px 0 12px;letter-spacing:-.01em}
+.lead{font-size:clamp(16px,2vw,19px);color:var(--ink2);max-width:760px;margin:0}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--card)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+section:nth-of-type(even){background:var(--surface)}
+h2{font-size:26px;margin:0 0 8px}
+.sub{color:var(--ink2);margin:0 0 28px;max-width:760px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
+.stat .num{font-size:38px;font-weight:750;letter-spacing:-.02em;line-height:1.1}
+.stat .num small{font-size:16px;color:var(--ink2);font-weight:600}
+.stat .lbl{color:var(--ink2);font-size:14px;margin-top:6px}
+.stat.bad .num{color:var(--warn)} .stat.ok .num{color:var(--accent-ink)}
+.example{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto}
+.example .q{background:color-mix(in srgb,var(--warn) 18%,transparent);border-radius:4px;padding:1px 4px}
+.steps{counter-reset:s;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.step{position:relative;padding-top:44px}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:16px;left:20px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font:700 13px/24px system-ui;text-align:center}
+.step h3{margin:0 0 6px;font-size:16px}
+.step p{margin:0;color:var(--ink2);font-size:14px}
+.ladder{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;margin-top:10px}
+.ladder span{background:var(--chip);color:var(--accent-ink);padding:3px 8px;border-radius:6px;font-weight:600}
+.ladder i{color:var(--ink2);font-style:normal}
+figure{margin:0}
+figure img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff}
+figcaption{font-size:13px;color:var(--ink2);margin-top:8px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+th,td{padding:10px 14px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--ink2);font-weight:600;background:var(--surface)}
+tr.ours td{font-weight:700;color:var(--accent-ink)}
+tbody tr:last-child td{border-bottom:0}
+.note{font-size:14px;color:var(--ink2);margin-top:12px}
+ul.points{margin:0;padding-left:20px} ul.points li{margin:6px 0}
+pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;font-size:13px;line-height:1.55}
+footer{padding:28px 0 48px;color:var(--ink2);font-size:13px}
+@media (max-width:640px){nav.links{display:none}.hero{padding:44px 0 28px}section{padding:40px 0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span lang="en">Hidden QIs · Synthetic RAG</span><span lang="zh">合成 RAG 中的隐藏 QI</span></div>
+    <nav class="links">
+      <a href="#problem"><span lang="en">Problem</span><span lang="zh">问题</span></a>
+      <a href="#method"><span lang="en">Method</span><span lang="zh">方法</span></a>
+      <a href="#results"><span lang="en">Results</span><span lang="zh">结果</span></a>
+      <a href="#reproduce"><span lang="en">Reproduce</span><span lang="zh">复现</span></a>
+    </nav>
+    <div class="toggle" role="group" aria-label="Language">
+      <button type="button" data-set="en" aria-pressed="true">EN</button>
+      <button type="button" data-set="zh" aria-pressed="false">中文</button>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <span class="eyebrow"><span lang="en">Privacy of synthetic RAG data</span><span lang="zh">合成 RAG 数据的隐私</span></span>
+    <h1>
+      <span lang="en">Synthetic rewriting removes names.<br>It does not remove hidden quasi-identifiers.</span>
+      <span lang="zh">合成改写去掉了姓名，<br>却没有去掉隐藏的准标识符。</span>
+    </h1>
+    <p class="lead">
+      <span lang="en">SAGE (EMNLP 2025) rewrites every document of a RAG corpus into synthetic text. We show that combinations of harmless-looking values still single out almost every document, and we remove them with a risk-graph-guided, iterative generalisation.</span>
+      <span lang="zh">SAGE（EMNLP 2025）把 RAG 文档库逐篇改写成合成文本。我们发现，看似无害的取值组合起来仍能定位几乎每一篇文档，并提出风险图引导的迭代泛化方法来消除这种风险。</span>
+    </p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/TianyiWang2005/icdf2c_2027"><span lang="en">Code &amp; data</span><span lang="zh">代码与数据</span></a>
+      <a class="btn" href="#results"><span lang="en">Key results</span><span lang="zh">主要结果</span></a>
+    </div>
+  </div>
+</div>
+
+<section id="problem">
+  <div class="wrap">
+    <h2><span lang="en">The problem</span><span lang="zh">问题</span></h2>
+    <p class="sub"><span lang="en">An excerpt of one SAGE rewrite (document 001-83927). Each highlighted value is shared by 13 to 226 of the 1,266 rewritten judgments; all of them together occur in this document only.</span><span lang="zh">一篇 SAGE 改写结果的节选（文档 001-83927）。每个标出的取值都出现在 1,266 篇改写判决书中的 13 到 226 篇里；但它们同时出现的，只有这一篇。</span></p>
+    <div class="example">… lodged with the Court … by a <span class="q">Turkish national</span>, Mr B.K., in the <span class="q">middle of the 2010s</span>. The applicant was represented by a <span class="q">lawyer</span> practising in <span class="q">Türkiye</span>. …<br>The applicant was born in the <span class="q">first half of the 1960s</span> … In the <span class="q">mid-1990s</span> the applicant was taken into police custody … in the <span class="q">mid-2000s</span> …</div>
+    <div class="grid g4" style="margin-top:20px">
+      <div class="card stat bad"><div class="num">97.3<small>%</small></div><div class="lbl"><span lang="en">of SAGE documents are singled out by a pair of QI values</span><span lang="zh">的 SAGE 文档能被一对 QI 定位</span></div></div>
+      <div class="card stat bad"><div class="num">82.4<small>%</small></div><div class="lbl"><span lang="en">of distinct QI values occur in a single document</span><span lang="zh">的 QI 取值只出现在一篇文档中</span></div></div>
+      <div class="card stat bad"><div class="num">3.5 <small>vs</small> 0.7<small>%</small></div><div class="lbl"><span lang="en">original QIs left in documents SAGE marks <i>safe</i> vs gives up on</span><span lang="zh">原文 QI 残留：SAGE 判为<i>安全</i>的文档 vs 放弃的文档</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="method">
+  <div class="wrap">
+    <h2><span lang="en">Method</span><span lang="zh">方法</span></h2>
+    <p class="sub"><span lang="en">A value, or a combination of values, is unsafe when fewer than k₀ documents of the corpus contain it (k-anonymity). We generalise until nothing unsafe is left.</span><span lang="zh">一个取值或取值组合，若在语料中出现的文档数少于 k₀，就是不安全的（k-匿名）。我们持续泛化，直到不安全的组合全部消除。</span></p>
+    <div class="steps">
+      <div class="card step"><h3><span lang="en">Extract QIs</span><span lang="zh">抽取 QI</span></h3><p><span lang="en">2-shot LLM tagger following the TAB guidelines, plus a rule-based filter that keeps generic institutions and legal procedures.</span><span lang="zh">按 TAB 标注指南的 2-shot 大模型标注，再用规则后处理保留通用的机构名和法律程序。</span></p></div>
+      <div class="card step"><h3><span lang="en">Build a risk graph</span><span lang="zh">构建风险图</span></h3><p><span lang="en">Nodes are a document's QI values; edges join pairs (and triples) shared by fewer than k₀ documents.</span><span lang="zh">节点是文档的 QI 取值；出现文档数少于 k₀ 的两两（及三元）组合之间连边。</span></p></div>
+      <div class="card step"><h3><span lang="en">Greedy cover</span><span lang="zh">贪心覆盖</span></h3><p><span lang="en">Pick values, rarest first, until every unsafe edge has a picked endpoint.</span><span lang="zh">优先选择最稀有的值，直到每条不安全的边都被覆盖。</span></p></div>
+      <div class="card step"><h3><span lang="en">Generalise &amp; repeat</span><span lang="zh">泛化并循环</span></h3><p><span lang="en">Raise each picked value one level on its ladder, recount the corpus, repeat.</span><span lang="zh">被选中的值沿泛化层级上升一层，重新统计语料，循环。</span></p>
+        <div class="ladder"><span>6 Feb 1993</span><i>→</i><span>1993</span><i>→</i><span>1990s</span><i>→</i><span>20th century</span><i>→</i><span>[DATE]</span></div></div>
+    </div>
+    <figure style="margin-top:24px"><img src="assets/risk_graph_001-83927_ours_o3_k5.png" alt="Risk graph of one document before and after generalisation" loading="lazy">
+      <figcaption><span lang="en">Risk graph of the same document: 7 unsafe QI pairs in the SAGE output, one of them unique in the corpus (left); none after our method, where every pair is shared by at least 27 documents (right).</span><span lang="zh">同一篇文档的风险图：SAGE 输出中有 7 对不安全的 QI，其中一对在整个语料中独一无二（左）；处理后为 0，每一对都至少被 27 篇文档共享（右）。</span></figcaption></figure>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <h2><span lang="en">Results</span><span lang="zh">结果</span></h2>
+    <p class="sub"><span lang="en">1,266 ECHR judgments (TAB corpus), k₀ = 5.</span><span lang="zh">TAB 语料中的 1,266 篇欧洲人权法院判决书，k₀ = 5。</span></p>
+    <div class="grid g4">
+      <div class="card stat ok"><div class="num">0<small>%</small></div><div class="lbl"><span lang="en">documents singled out by a QI pair or triple (order 3)</span><span lang="zh">能被 QI 对或三元组定位的文档（order 3）</span></div></div>
+      <div class="card stat ok"><div class="num">3.07 → 0.69<small>%</small></div><div class="lbl"><span lang="en">original QIs still recoverable</span><span lang="zh">仍可恢复的原文 QI</span></div></div>
+      <div class="card stat"><div class="num">−4.7</div><div class="lbl"><span lang="en">RAG QA points vs SAGE (95% CI −6.8 to −2.5)</span><span lang="zh">RAG 问答相对 SAGE 的分差（95% CI −6.8 至 −2.5）</span></div></div>
+      <div class="card stat"><div class="num">59–71<small>%</small></div><div class="lbl"><span lang="en">information loss of QIs (order 2–3)</span><span lang="zh">QI 信息损失（order 2–3）</span></div></div>
+    </div>
+
+    <div class="grid g2" style="margin-top:24px">
+      <figure class="card"><img src="assets/fig1_pair_risk.png" alt="Pair risk after each method" loading="lazy"><figcaption><span lang="en">Single-value generalisation and random allocation of the same budget leave 90–95% of documents at risk.</span><span lang="zh">只处理单个值、或随机分配同样的改动量，仍有 90–95% 的文档有风险。</span></figcaption></figure>
+      <figure class="card"><img src="assets/fig2_higher_order_risk.png" alt="Risk by combination size" loading="lazy"><figcaption><span lang="en">Guarantees hold up to the checked size; 4- and 5-value combinations keep some risk.</span><span lang="zh">保证只到所检查的组合大小；4、5 个值的组合仍有少量风险。</span></figcaption></figure>
+      <figure class="card"><img src="assets/fig3_tradeoff.png" alt="Privacy and information loss over k0" loading="lazy"><figcaption><span lang="en">Privacy vs information loss for k₀ = 2, 5, 10.</span><span lang="zh">k₀ = 2、5、10 时的隐私与信息损失。</span></figcaption></figure>
+      <figure class="card"><img src="assets/fig4_utility.png" alt="RAG question answering" loading="lazy"><figcaption><span lang="en">Most utility is lost in SAGE's rewriting; the QI post-filter halves our additional loss.</span><span lang="zh">大部分效用损失来自 SAGE 改写；QI 后处理把我们额外的损失减半。</span></figcaption></figure>
+    </div>
+
+    <h3 style="margin-top:36px"><span lang="en">Main table</span><span lang="zh">主表</span></h3>
+    <div class="tbl"><table>
+      <thead><tr><th><span lang="en">Method (k₀ = 5)</span><span lang="zh">方法（k₀ = 5）</span></th><th><span lang="en">Pair risk</span><span lang="zh">两两风险</span></th><th><span lang="en">Triple risk</span><span lang="zh">三元组风险</span></th><th><span lang="en">Info. loss</span><span lang="zh">信息损失</span></th></tr></thead>
+      <tbody>
+        <tr><td>SAGE</td><td>97.3%</td><td>97.3%</td><td>0%</td></tr>
+        <tr><td><span lang="en">Suppress all QIs</span><span lang="zh">抹掉全部 QI</span></td><td>0%</td><td>0%</td><td>100%</td></tr>
+        <tr><td><span lang="en">Single-value rarity</span><span lang="zh">只按单值稀有度</span></td><td>94.8%</td><td>94.6%</td><td>31.8%</td></tr>
+        <tr><td><span lang="en">Random, same budget</span><span lang="zh">同样步数随机分配</span></td><td>90.1%</td><td>82.3%</td><td>73.8%</td></tr>
+        <tr><td><span lang="en">Risk graph + weighted degree</span><span lang="zh">风险图 + 风险加权度</span></td><td>0%</td><td>64.1%</td><td>59.1%</td></tr>
+        <tr class="ours"><td><span lang="en">Ours (order 2)</span><span lang="zh">ours（order 2）</span></td><td>0%</td><td>63.3%</td><td>58.8%</td></tr>
+        <tr class="ours"><td><span lang="en">Ours (order 3)</span><span lang="zh">ours（order 3）</span></td><td>0%</td><td>0%</td><td>70.7%</td></tr>
+      </tbody></table></div>
+    <p class="note"><span lang="en">Full tables for k₀ = 2, 5, 10, all ablations, residual QIs and utility: </span><span lang="zh">k₀ = 2、5、10 的完整表格、全部消融、残留与效用：</span><a href="https://github.com/TianyiWang2005/icdf2c_2027/blob/main/docs/results.md">results.md</a> · <a href="https://github.com/TianyiWang2005/icdf2c_2027/blob/main/docs/results.zh-CN.md">results.zh-CN.md</a></p>
+
+    <div class="card" style="margin-top:24px">
+      <h3 style="margin-top:0"><span lang="en">Limitations</span><span lang="zh">局限性</span></h3>
+      <ul class="points">
+        <li><span lang="en">Only explicit QIs found by the tagger are covered (recall ≈ 87%).</span><span lang="zh">只覆盖标注器找到的显式 QI（召回约 87%）。</span></li>
+        <li><span lang="en">k-anonymity is guaranteed up to the checked combination size.</span><span lang="zh">k-匿名只保证到所检查的组合大小。</span></li>
+        <li><span lang="en">Identification through the case narrative itself and linkage to external sources are out of scope.</span><span lang="zh">通过案情叙述本身识别、以及链接外部数据源，不在本文范围内。</span></li>
+        <li><span lang="en">Residual and utility scores are LLM judgements; a human agreement study is prepared.</span><span lang="zh">残留与效用评分由大模型判断；人工一致性研究的材料已准备好。</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="reproduce">
+  <div class="wrap">
+    <h2><span lang="en">Reproduce</span><span lang="zh">复现</span></h2>
+    <p class="sub"><span lang="en">All LLM outputs are cached in the repository, so a rerun reproduces every number without new API calls.</span><span lang="zh">所有大模型输出都缓存在仓库中，重跑可复现全部数字，无需新的 API 调用。</span></p>
+<pre>pip install -r requirements.txt
+git clone https://github.com/NorskRegnesentral/text-anonymization-benchmark.git ../tab
+gunzip -k data/llm_cache/*.gz
+QI_RUN=full bash run_all.sh     # development run
+bash run_all.sh                 # final results -> results/final/</pre>
+    <div class="grid g4" style="margin-top:16px">
+      <a class="card" href="https://github.com/TianyiWang2005/icdf2c_2027/blob/main/docs/method.md" style="text-decoration:none;color:inherit"><b><span lang="en">Method</span><span lang="zh">方法</span></b><div class="note" style="margin:4px 0 0"><span lang="en">pipeline, risk graph, ladders</span><span lang="zh">流程、风险图、泛化层级</span></div></a>
+      <a class="card" href="https://github.com/TianyiWang2005/icdf2c_2027/blob/main/docs/results.md" style="text-decoration:none;color:inherit"><b><span lang="en">Results</span><span lang="zh">结果</span></b><div class="note" style="margin:4px 0 0"><span lang="en">all tables and figures</span><span lang="zh">全部表格与图</span></div></a>
+      <a class="card" href="https://github.com/TianyiWang2005/icdf2c_2027/blob/main/docs/repository.md" style="text-decoration:none;color:inherit"><b><span lang="en">Repository guide</span><span lang="zh">仓库说明</span></b><div class="note" style="margin:4px 0 0"><span lang="en">every folder and file</span><span lang="zh">每个目录与文件</span></div></a>
+      <a class="card" href="https://github.com/TianyiWang2005/icdf2c_2027" style="text-decoration:none;color:inherit"><b>GitHub</b><div class="note" style="margin:4px 0 0"><span lang="en">code and data</span><span lang="zh">代码与数据</span></div></a>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">
+  <span lang="en">Data: Text Anonymization Benchmark (TAB), ECHR judgments. SAGE: Zeng et al., EMNLP 2025.</span>
+  <span lang="zh">数据：Text Anonymization Benchmark（TAB），欧洲人权法院判决书。SAGE：Zeng et al., EMNLP 2025。</span>
+</div></footer>
+
+<script>
+(function () {
+  var root = document.documentElement, buttons = document.querySelectorAll('.toggle button');
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function apply(lang) {
+    root.setAttribute('data-lang', lang);
+    root.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+    buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.set === lang)); });
+    document.title = lang === 'zh' ? '合成 RAG 中的隐藏 QI' : 'Hidden QIs in Synthetic RAG';
+  }
+  var q = new URLSearchParams(location.search).get('lang');
+  var initial = q || store('lang') || ((navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en');
+  apply(initial === 'zh' ? 'zh' : 'en');
+  buttons.forEach(function (b) { b.addEventListener('click', function () { apply(b.dataset.set); store('lang', b.dataset.set); }); });
+})();
+</script>
+</body>
+</html>

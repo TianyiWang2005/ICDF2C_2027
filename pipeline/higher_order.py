@@ -1,6 +1,6 @@
 """Residual risk beyond the checked order (no LLM calls).
 
-usage: QI_RUN=full python -m pipeline.higher_order  -> results/full/higher_order_risk.json
+usage: python -m pipeline.higher_order  -> <run results>/higher_order_risk.json
 
 For each corpus version, the share of documents having at least one combination of m current QI values
 (m = 2..5) shared by fewer than k0 documents. Combinations are sampled (400 per document), so values for

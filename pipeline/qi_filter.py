@@ -143,8 +143,8 @@ def main():
     a = ap.parse_args()
     res = {"stats": cmd_stats, "validate": cmd_validate, "apply": cmd_apply}[a.cmd](a)
     if a.cmd in ("stats", "validate"):
-        os.makedirs("results/qi_filter", exist_ok=True)
-        json.dump(res, open(f"results/qi_filter/{a.cmd}.json", "w"), indent=1)
+        os.makedirs("results/final/raw/qi_filter", exist_ok=True)
+        json.dump(res, open(f"results/final/raw/qi_filter/{a.cmd}.json", "w"), indent=1)
 
 
 if __name__ == "__main__":

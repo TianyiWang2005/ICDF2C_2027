@@ -1,0 +1,15 @@
+method,key,pair_risk_k2_%,triple_risk_k2_%,info_loss_k2_%,pair_risk_k5_%,triple_risk_k5_%,info_loss_k5_%,pair_risk_k10_%,triple_risk_k10_%,info_loss_k10_%
+SAGE,sage,96.2,96.7,0.0,97.3,97.3,0.0,97.6,97.3,0.0
+Suppress all QIs,suppress,0.0,0.0,100.0,0.0,0.0,100.0,0.0,0.0,100.0
+Single-value rarity,rarity,93.3,94.2,25.3,94.8,94.6,31.8,94.2,94.2,36.8
+"Random, same budget (o2)",random_budget_o2,93.6,92.2,54.5,94.1,90.2,62.2,94.0,87.6,68.1
+"Random, same budget (o3)",random_budget_o3,88.6,85.0,69.2,90.1,82.3,73.8,90.4,80.1,76.0
+Risk graph + random node,rg_random_o2,0.0,17.4,85.9,0.0,7.2,91.3,0.0,8.0,93.1
+Risk graph + betweenness,rg_betweenness_o2,0.0,66.7,54.9,0.0,60.1,62.6,0.0,50.6,68.8
+Risk graph + weighted degree,rg_degree_o2,0.0,68.5,51.7,0.0,64.1,59.1,0.0,51.7,66.0
+Risk graph + cost-aware,rg_cost_o2,0.0,69.2,52.4,0.0,59.6,61.5,0.0,48.4,68.4
+Risk graph + look-ahead,rg_lookahead_o2,0.0,65.9,55.9,0.0,50.9,65.6,0.0,32.9,71.2
+Ours (order 2),ours_o2,0.0,68.2,51.2,0.0,63.3,58.8,0.0,59.9,65.1
+Risk graph + weighted degree (o3),rg_degree_o3,0.0,0.0,65.7,0.0,0.0,70.7,0.0,0.0,73.9
+Risk graph + cost-aware (o3),rg_cost_o3,0.0,0.0,66.6,0.0,0.0,72.5,0.0,0.0,75.2
+Ours (order 3),ours_o3,0.0,0.0,65.8,0.0,0.0,70.7,0.0,0.0,73.0

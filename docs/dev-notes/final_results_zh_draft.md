@@ -1,7 +1,7 @@
 # 最终实验结果（用于论文写作）
 
 > **这是论文应引用的版本。** 设置：TAB 全部 1,268 篇减去 2 篇 few-shot 示例 = **1,266 篇**；SAGE 由 DeepSeek（`deepseek-flash`）按官方代码复现；QI 由 2-shot LLM 抽取，并按 TAB 标注指南做规则后处理（`pipeline/qi_filter.py`）；主方法 = 风险图 + 迭代贪心覆盖（最稀有优先），order 2 / order 3 两个隐私等级；k₀ ∈ {2, 5, 10}，除注明外 k₀ = 5。
-> 数据：`results/full_filtered/`、`results/qi_filter/`、`results/full/`（SAGE 与原文的评估结果在两轮之间通用）。演变过程见 [`results_full.md`](results_full.md)，指标解释见 [`results_analysis.md`](results_analysis.md)。
+> 数据：`results/full_filtered/`、`results/qi_filter/`、`results/full/`（SAGE 与原文的评估结果在两轮之间通用）。演变过程见 [`results_full.md`](full_corpus_log.md)，指标解释见 [`results_analysis.md`](feasibility_254.md)。
 
 ## 1. 论文的核心结论
 
